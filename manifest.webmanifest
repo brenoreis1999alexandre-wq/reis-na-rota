@@ -1,0 +1,17 @@
+{
+  "name": "Reis na Rota",
+  "short_name": "Reis na Rota",
+  "description": "Controle de ganhos, despesas, quilometragem e manutenção para motorista de aplicativo.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

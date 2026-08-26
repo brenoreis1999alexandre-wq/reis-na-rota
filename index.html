@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reis na Rota</title><meta name="theme-color" content="#080b10"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#080b10; --panel:#111720; --panel2:#0d1219; --text:#f5f6f8;
+  --muted:#9aa3ad; --gold:#e5b94f; --gold2:#ffcf5c; --green:#59c27d;
+  --red:#f06b6b; --blue:#67a9ef; --border:#26303c;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;background:rgba(8,11,16,.96);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}.crown{font-size:25px}.brand b{font-size:20px;letter-spacing:1px}.brand small{display:block;color:var(--gold);letter-spacing:3px;font-size:8px;margin-top:1px}
+.container{max-width:850px;margin:auto;padding:14px 14px 90px}.greeting{margin:8px 2px 18px}.greeting h2{margin:0;font-size:23px}.greeting p{margin:5px 0;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:16px;padding:14px;min-height:116px}.card .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.card .value{font-size:25px;font-weight:800;margin-top:9px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold2)}.blue{color:var(--blue)}
+.section{margin-top:16px}.section-title{font-size:16px;font-weight:800;margin:0 0 10px}
+.box{background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:14px}
+.row{display:flex;gap:9px}.row>*{flex:1}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0a0f15;color:var(--text);outline:none;font-size:14px}
+label{font-size:11px;color:var(--muted);display:block;margin:10px 0 5px}.btn{border:0;border-radius:11px;padding:13px 15px;background:linear-gradient(135deg,var(--gold),#c89025);color:#15110a;font-weight:900;width:100%;margin-top:12px;font-size:14px}.btn.secondary{background:#1a2330;color:var(--text);border:1px solid var(--border)}
+.summary-list{margin-top:8px}.summary-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1c2530;font-size:14px}.summary-item:last-child{border:0}
+.progress{height:12px;background:#20262e;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0%}
+.tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0c1118;border-top:1px solid var(--border);z-index:6;justify-content:space-around;padding:8px 4px}
+.tab{background:transparent;color:var(--muted);border:0;padding:7px 4px;font-size:10px}.tab.active{color:var(--gold2)}
+.screen{display:none}.screen.active{display:block}.fab{position:fixed;right:18px;bottom:70px;width:55px;height:55px;border-radius:50%;border:0;background:var(--gold);font-size:28px;color:#1a1304;box-shadow:0 8px 30px #000}
+.history{max-height:420px;overflow:auto}.history-item{padding:12px;border:1px solid var(--border);border-radius:12px;margin:9px 0;background:#0b1016}.history-item b{display:block}.history-item small{color:var(--muted)}.history-head{display:flex;justify-content:space-between;gap:10px}
+.badge{font-size:10px;padding:4px 7px;border-radius:20px;background:#1b2430;color:var(--gold)}
+.note{color:var(--muted);font-size:12px;line-height:1.5}.danger{color:var(--red)}
+ .quick-types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.quick-type,.cat-btn{background:#0a0f15;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 8px;font-size:13px}
+.quick-type.active{border-color:var(--gold);background:#1b1710;color:var(--gold2)}
+.category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cat-btn{text-align:left}.cat-btn.active{border-color:var(--gold);background:#1b1710;color:var(--gold2)}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.container{padding-top:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="crown">♛</div><div><b>REIS</b><small>NA ROTA</small></div></div>
+  <div id="today" class="badge"></div>
+</header>
+
+<main class="container">
+<section id="home" class="screen active">
+  <div class="greeting"><h2>Bom dia, Breno! 👋</h2><p>Controle sua rota. Descubra seu lucro real.</p></div>
+  <div class="cards">
+    <div class="card"><div class="label">Ganhos hoje</div><div class="value green" id="dashEarnings">R$ 0,00</div></div>
+    <div class="card"><div class="label">Gastos hoje</div><div class="value red" id="dashExpenses">R$ 0,00</div></div>
+    <div class="card"><div class="label">KM rodados</div><div class="value gold" id="dashKm">0 km</div></div>
+    <div class="card"><div class="label">Lucro líquido</div><div class="value green" id="dashProfit">R$ 0,00</div></div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title">🎯 Minha Meta</h3>
+    <div class="box">
+      <div class="row"><div><div class="label">Meta mensal</div><div class="value gold" id="goalValue">R$ 4.000,00</div></div><div style="text-align:right"><div class="label">Progresso</div><div class="value" id="goalPct">0%</div></div></div>
+      <div class="progress"><div id="goalBar"></div></div>
+      <div class="row">
+        <div><div class="label">Já consegui</div><b class="green" id="goalDone">R$ 0,00</b></div>
+        <div><div class="label">Falta</div><b class="red" id="goalLeft">R$ 4.000,00</b></div>
+        <div><div class="label">Por dia</div><b class="gold" id="goalDaily">R$ 0,00</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title">Resumo de hoje</h3>
+    <div class="box summary-list" id="todaySummary"></div>
+  </div>
+</section>
+
+<section id="launch" class="screen">
+  <h2>Lançar dados</h2>
+  <div class="box">
+    <div class="label" style="margin-bottom:8px">O que você quer lançar?</div>
+    <div class="quick-types">
+      <button class="quick-type active" data-type="earning" onclick="chooseType('earning')">💰<br><b>Ganhos</b></button>
+      <button class="quick-type" data-type="expense" onclick="chooseType('expense')">💸<br><b>Despesas</b></button>
+      <button class="quick-type" data-type="maintenance" onclick="chooseType('maintenance')">🔧<br><b>Manutenção</b></button>
+    </div>
+    <input id="entryType" type="hidden" value="earning">
+    <label id="categoryLabel">De onde veio o ganho?</label>
+    <div id="entryCategory" class="category-grid"></div>
+    <input id="entryCategoryValue" type="hidden">
+    <label>Valor (R$)</label>
+    <input id="entryAmount" type="number" step="0.01" inputmode="decimal" placeholder="Digite o valor">
+    <label>Data</label><input id="entryDate" type="date">
+    <label>Observação (opcional)</label><input id="entryNote" placeholder="Ex.: corrida, abastecimento, troca de óleo...">
+    <button class="btn" onclick="saveEntry()">SALVAR LANÇAMENTO</button>
+  </div>
+
+  <div class="section">
+    <h3 class="section-title">🚗 Quilometragem</h3>
+    <div class="box">
+      <div class="row">
+        <div><label>KM inicial</label><input id="kmStart" type="number" placeholder="Ex.: 125430"></div>
+        <div><label>KM final</label><input id="kmEnd" type="number" placeholder="Ex.: 125640"></div>
+      </div>
+      <label>Data</label><input id="kmDate" type="date">
+      <button class="btn secondary" onclick="saveKm()">SALVAR KM DO DIA</button>
+    </div>
+  </div>
+</section>
+
+<section id="history" class="screen">
+  <h2>Histórico</h2>
+  <div class="box">
+    <div class="history" id="historyList"></div>
+  </div>
+</section>
+
+<section id="maintenance" class="screen">
+  <h2>🔧 Manutenção do carro</h2>
+  <div class="box">
+    <p class="note">Registre todos os gastos para saber o custo real do seu carro.</p>
+    <div class="history" id="maintenanceList"></div>
+  </div>
+</section>
+
+<section id="reports" class="screen">
+  <h2>📊 Relatórios</h2>
+  <div class="cards">
+    <div class="card"><div class="label">Faturamento total</div><div class="value green" id="repEarn">R$ 0,00</div></div>
+    <div class="card"><div class="label">Total de gastos</div><div class="value red" id="repExp">R$ 0,00</div></div>
+    <div class="card"><div class="label">Lucro real</div><div class="value gold" id="repProfit">R$ 0,00</div></div>
+    <div class="card"><div class="label">KM total</div><div class="value blue" id="repKm">0 km</div></div>
+  </div>
+  <div class="section"><div class="box">
+    <div class="summary-list">
+      <div class="summary-item"><span>Faturamento por KM</span><b id="repPerKm">R$ 0,00</b></div>
+      <div class="summary-item"><span>Lucro por KM</span><b id="repProfitKm">R$ 0,00</b></div>
+      <div class="summary-item"><span>Custo total por KM</span><b id="repCostKm">R$ 0,00</b></div>
+    </div>
+  </div></div>
+  <div class="section"><h3 class="section-title">Configurações</h3><div class="box">
+    <label>Meta mensal de lucro (R$)</label><input id="goalInput" type="number" value="4000">
+    <button class="btn secondary" onclick="saveGoal()">SALVAR META</button>
+    <button class="btn secondary danger" onclick="resetData()">APAGAR TODOS OS DADOS</button>
+  </div></div>
+</section>
+</main>
+
+<button class="fab" onclick="showTab('launch')">＋</button>
+<nav class="tabs">
+  <button class="tab active" data-tab="home" onclick="showTab('home')">⌂<br>Início</button>
+  <button class="tab" data-tab="launch" onclick="showTab('launch')">＋<br>Lançar</button>
+  <button class="tab" data-tab="history" onclick="showTab('history')">☷<br>Histórico</button>
+  <button class="tab" data-tab="maintenance" onclick="showTab('maintenance')">🔧<br>Manutenção</button>
+  <button class="tab" data-tab="reports" onclick="showTab('reports')">▥<br>Relatórios</button>
+</nav>
+
+<script>
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const data=()=>JSON.parse(localStorage.getItem('reisNaRota')||'{"entries":[],"kms":[],"goal":4000}');
+const setData=d=>localStorage.setItem('reisNaRota',JSON.stringify(d));
+const cats={
+ earning:['Uber','99','Dinheiro','Outros'],
+ expense:['Combustível','Alimentação','Pedágio','Lavagem','Estacionamento','Outros'],
+ maintenance:['Troca de óleo','Filtros','Pneus','Freios','Suspensão','Alinhamento','Balanceamento','Bateria','Mecânico','Outros']
+};
+function chooseType(type){
+ document.getElementById('entryType').value=type;
+ document.querySelectorAll('.quick-type').forEach(b=>b.classList.toggle('active',b.dataset.type===type));
+ const labels={earning:'De onde veio o ganho?',expense:'Qual foi a despesa?',maintenance:'Qual manutenção foi feita?'};
+ document.getElementById('categoryLabel').textContent=labels[type];
+ setCategories();
+}
+function chooseCategory(category){
+ document.getElementById('entryCategoryValue').value=category;
+ document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('active',b.dataset.category===category));
+}
+function setCategories(){
+ const type=document.getElementById('entryType').value, el=document.getElementById('entryCategory');
+ el.innerHTML=cats[type].map((x,i)=>`<button class="cat-btn ${i===0?'active':''}" data-category="${x}" onclick="chooseCategory('${x}')">${x}</button>`).join('');
+ document.getElementById('entryCategoryValue').value=cats[type][0];
+}
+function saveEntry(){
+ const type=entryType.value, category=entryCategoryValue.value, amount=Number(entryAmount.value), date=entryDate.value||todayISO(), note=entryNote.value.trim();
+ if(!amount||amount<=0){alert('Informe um valor válido.');return}
+ const d=data(); d.entries.push({id:Date.now(),type,category,amount,date,note}); setData(d);
+ entryAmount.value=''; entryNote.value=''; render(); alert('Lançamento salvo!'); showTab('home');
+}
+function saveKm(){
+ const start=Number(kmStart.value), end=Number(kmEnd.value), date=kmDate.value||todayISO();
+ if(!start||!end||end<start){alert('Confira o KM inicial e final.');return}
+ const d=data(); d.kms=d.kms.filter(x=>x.date!==date); d.kms.push({date,start,end,total:end-start}); setData(d);
+ render(); alert('Quilometragem salva!'); showTab('home');
+}
+function totals(filterDate=null){
+ const d=data(); const e=d.entries.filter(x=>!filterDate||x.date===filterDate);
+ const earn=e.filter(x=>x.type==='earning').reduce((s,x)=>s+x.amount,0);
+ const exp=e.filter(x=>x.type!=='earning').reduce((s,x)=>s+x.amount,0);
+ const km=d.kms.filter(x=>!filterDate||x.date===filterDate).reduce((s,x)=>s+x.total,0);
+ return {earn,exp,profit:earn-exp,km};
+}
+function daysRemaining(){
+ const now=new Date(), last=new Date(now.getFullYear(),now.getMonth()+1,0);
+ return Math.max(1,last.getDate()-now.getDate()+1);
+}
+function render(){
+ const t=totals(todayISO()), all=totals(), d=data();
+ dashEarnings.textContent=money(t.earn);dashExpenses.textContent=money(t.exp);dashKm.textContent=t.km+' km';dashProfit.textContent=money(t.profit);
+ const goal=d.goal||4000, done=Math.max(0,all.profit), left=Math.max(0,goal-done), pct=Math.min(100,(done/goal)*100);
+ goalValue.textContent=money(goal);goalDone.textContent=money(done);goalLeft.textContent=money(left);goalPct.textContent=pct.toFixed(0)+'%';goalBar.style.width=pct+'%';goalDaily.textContent=money(left/daysRemaining());
+ const sum=[
+ ['Ganhos',money(t.earn),'green'],['Gastos + manutenção',money(t.exp),'red'],['Lucro real',money(t.profit),t.profit>=0?'green':'red'],
+ ['KM rodados',t.km+' km','gold']
+ ];
+ todaySummary.innerHTML=sum.map(x=>`<div class="summary-item"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join('');
+ const entries=[...d.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ historyList.innerHTML=entries.length?entries.map(x=>`<div class="history-item"><div class="history-head"><b>${x.category}</b><b class="${x.type==='earning'?'green':'red'}">${x.type==='earning'?'+':'-'} ${money(x.amount)}</b></div><small>${x.date.split('-').reverse().join('/')} ${x.note?'• '+x.note:''}</small></div>`).join(''):'<p class="note">Nenhum lançamento ainda.</p>';
+ const maint=entries.filter(x=>x.type==='maintenance');
+ maintenanceList.innerHTML=maint.length?maint.map(x=>`<div class="history-item"><div class="history-head"><b>${x.category}</b><b class="red">${money(x.amount)}</b></div><small>${x.date.split('-').reverse().join('/')} ${x.note?'• '+x.note:''}</small></div>`).join(''):'<p class="note">Nenhuma manutenção registrada.</p>';
+ repEarn.textContent=money(all.earn);repExp.textContent=money(all.exp);repProfit.textContent=money(all.profit);repKm.textContent=all.km+' km';
+ repPerKm.textContent=money(all.km?all.earn/all.km:0);repProfitKm.textContent=money(all.km?all.profit/all.km:0);repCostKm.textContent=money(all.km?all.exp/all.km:0);
+ goalInput.value=goal;
+}
+function saveGoal(){const d=data();d.goal=Number(goalInput.value)||4000;setData(d);render();alert('Meta atualizada!')}
+function resetData(){if(confirm('Tem certeza? Todos os lançamentos serão apagados.')){localStorage.removeItem('reisNaRota');render();}}
+function showTab(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+today.textContent=new Date().toLocaleDateString('pt-BR');
+entryDate.value=todayISO();kmDate.value=todayISO();setCategories();render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
